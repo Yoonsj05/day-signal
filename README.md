@@ -1,17 +1,47 @@
-# day_signal
+# 하루 신호등 (DAY SIGNAL)
 
-A new Flutter project.
+## 1. 프로젝트 주제 및 개발 목적
 
-## Getting Started
+기상청 단기예보 API를 활용한 개인 맞춤형 생활 날씨 웹앱입니다. 단순한 날씨 정보 제공을 넘어 외출 시간, 옷차림, 준비물 및 일정 관리를 지원하기 위해 개발하였습니다.
 
-This project is a starting point for a Flutter application.
+- 활용 API: 기상청_단기예보 조회서비스
+- 제공 기관: 기상청
+- 데이터 출처: 공공데이터포털(data.go.kr)
 
-A few resources to get you started if this is your first Flutter project:
+## 2. 주요 기능 및 시스템 구성
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+### 주요 기능
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- 지역별 현재 시간대 및 시간대별 날씨 예보 조회
+- 외출 적합도 분석 및 추천 시간 제공
+- 기온 변화 시각화
+- 우산, 빨래, 옷차림, 외출 생활 신호등
+- 기온별 맞춤형 옷차림 추천
+- 외출 준비물 체크리스트 관리
+- 달력 기반 개인 일정 관리
+- 회원가입 및 로그인
+- 사용자별 데이터 저장
+
+### 시스템 구성
+
+- Frontend: Flutter Web, Dart
+- API: 기상청 단기예보 조회서비스
+- Authentication: Firebase Authentication
+- Database: Cloud Firestore
+- Hosting: GitHub Pages
+
+공공데이터 API를 호출하여 날씨 정보를 분석하고 화면에 시각화하며, 사용자별 일정과 준비물 정보를 Firebase에 저장하도록 구성하였습니다.
+
+## 3. 개발 과정 및 문제 해결
+
+- 위젯의 닫는 괄호 누락으로 발생한 문법 오류를 수정하였습니다.
+- 위젯 반환 자료형 불일치 문제를 수정하였습니다.
+- TextDirection 이름 충돌 문제를 별칭을 사용하여 해결하였습니다.
+- GitHub 저장소의 브랜치가 표시되지 않는 문제를 소스 코드 재업로드를 통해 해결하였습니다.
+- 대시보드와 상세 페이지를 분리하여 화면의 가독성과 사용 편의성을 개선하였습니다.
+
+## 4. 개발 소감
+
+공공데이터와 Firebase를 연동하여 실제 생활에 활용할 수 있는 웹앱을 개발하였습니다.
+날씨 데이터를 단순히 표시하는 것뿐만 아니라 생활에 필요한 정보로 가공하고 시각화하는 과정을 경험하였습니다.
+Flutter를 활용한 화면 구성부터 GitHub Pages 배포까지 웹앱 개발의 전반적인 흐름을 이해할 수 있었습니다.
