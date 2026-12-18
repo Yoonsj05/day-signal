@@ -1091,23 +1091,64 @@ class _Home extends State<Home> {
     } else if (n == 1) {
       sections.add(
         panel(
-          '가장 추천하는 시간',
-          Row(
-            children: [
-              const Icon(Icons.schedule, size: 48, color: Colors.orange),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Text(
-                  '${fmt(ranked.first.date)}  ·  ${ranked.first.score.round()}점',
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
+          '추천 시간 TOP 3',
+          LayoutBuilder(
+            builder: (context, box) {
+              final width = box.maxWidth > 720
+                  ? (box.maxWidth - 24) / 3
+                  : box.maxWidth;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (var i = 0; i < ranked.length && i < 3; i++)
+                    SizedBox(
+                      width: width,
+                      child: Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: i == 0
+                              ? const Color(0xfffff2cd)
+                              : const Color(0xffeaf4fb),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${i + 1}위 · ${fmt(ranked[i].date)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              '${ranked[i].score.round()}점',
+                              style: const TextStyle(
+                                fontSize: 34,
+                                fontWeight: FontWeight.bold,
+                                color: ink,
+                              ),
+                            ),
+                            Text(
+                              '${ranked[i].temp.round()}°C · 강수 ${ranked[i].rain.round()}%',
+                            ),
+                            const SizedBox(height: 12),
+                            FilledButton(
+                              onPressed: () {
+                                select(data.indexOf(ranked[i]));
+                                setState(() => page = '');
+                              },
+                              child: const Text('시간 선택'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
-          tint: const Color(0xfffff2cd),
         ),
       );
       sections.add(
@@ -1115,36 +1156,59 @@ class _Home extends State<Home> {
           '시간대별 추천 순위',
           Column(
             children: [
+              const Text(
+                '기온 · 강수 · 풍속을 반영한 상대적 외출 적합도',
+                style: TextStyle(color: Colors.blueGrey),
+              ),
+              const SizedBox(height: 12),
               for (var i = 0; i < ranked.length; i++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xfff1f7fb),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: 38,
-                        child: Text(
-                          '${i + 1}',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
+                      CircleAvatar(
+                        radius: 16,
+                        backgroundColor: Colors.white,
+                        child: Text('${i + 1}'),
                       ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(fmt(ranked[i].date)),
-                            const SizedBox(height: 6),
-                            LinearProgressIndicator(
-                              value: ranked[i].score.toDouble() / 100,
-                              minHeight: 8,
-                              color: ranked[i].score >= 75
-                                  ? Colors.teal
-                                  : Colors.orange,
+                            Text(
+                              fmt(ranked[i].date),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              '${ranked[i].temp.round()}°C · 강수 ${ranked[i].rain.round()}%',
+                            ),
+                            const SizedBox(height: 8),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: LinearProgressIndicator(
+                                value: ranked[i].score.toDouble() / 100,
+                                minHeight: 7,
+                                color: ranked[i].score >= 75
+                                    ? Colors.teal
+                                    : Colors.orange,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Text('${ranked[i].score.round()}점'),
+                      Text(
+                        '${ranked[i].score.round()}점',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       TextButton(
                         onPressed: () {
                           select(data.indexOf(ranked[i]));
@@ -1426,34 +1490,82 @@ class _Home extends State<Home> {
         ),
       );
     } else if (n == 6) {
-      sections.add(panel('기온 추이', graph(data)));
+      sections.add(
+        panel(
+          '기온 추이',
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  metric('최저 기온', '${temps.first.round()}°C', Icons.ac_unit),
+                  metric('최고 기온', '${temps.last.round()}°C', Icons.wb_sunny),
+                  metric(
+                    '기온차',
+                    '${(temps.last - temps.first).round()}°C',
+                    Icons.thermostat,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                height: 240,
+                child: CustomPaint(
+                  painter: HourlyPainter(data),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
       sections.add(
         panel(
           '시간대별 상세 예보',
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: DataTable(
-              columns: const [
-                DataColumn(label: Text('시간')),
-                DataColumn(label: Text('날씨')),
-                DataColumn(label: Text('기온')),
-                DataColumn(label: Text('습도')),
-                DataColumn(label: Text('강수')),
-                DataColumn(label: Text('풍속')),
-              ],
-              rows: [
-                for (final x in data)
-                  DataRow(
-                    cells: [
-                      DataCell(Text(fmt(x.date))),
-                      DataCell(Text(x.condition)),
-                      DataCell(Text('${x.temp.round()}°C')),
-                      DataCell(Text('${x.humidity.round()}%')),
-                      DataCell(Text('${x.rain.round()}%')),
-                      DataCell(Text('${x.wind} m/s')),
-                    ],
+          LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: box.maxWidth),
+                child: DataTable(
+                  headingRowColor: MaterialStateProperty.all(
+                    const Color(0xffeaf4fb),
                   ),
-              ],
+                  columns: const [
+                    DataColumn(label: Text('시간')),
+                    DataColumn(label: Text('날씨')),
+                    DataColumn(label: Text('기온')),
+                    DataColumn(label: Text('습도')),
+                    DataColumn(label: Text('강수확률')),
+                    DataColumn(label: Text('풍속')),
+                  ],
+                  rows: [
+                    for (var i = 0; i < data.length; i++)
+                      DataRow(
+                        color: MaterialStateProperty.all(
+                          i.isEven ? const Color(0xfff7fafc) : Colors.white,
+                        ),
+                        cells: [
+                          DataCell(Text(fmt(data[i].date))),
+                          DataCell(Text(data[i].condition)),
+                          DataCell(
+                            Text(
+                              '${data[i].temp.round()}°C',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          DataCell(Text('${data[i].humidity.round()}%')),
+                          DataCell(Text('${data[i].rain.round()}%')),
+                          DataCell(Text('${data[i].wind} m/s')),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -2039,4 +2151,73 @@ class TemperaturePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant TemperaturePainter oldDelegate) => true;
+}
+
+class HourlyPainter extends CustomPainter {
+  final List<Forecast> values;
+  HourlyPainter(this.values);
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.isEmpty || size.width < 100) return;
+    final temps = values.map((x) => x.temp).toList()..sort();
+    final lo = temps.first - 1, hi = temps.last + 1;
+    final w = size.width - 64, h = size.height - 64;
+    final bottom = 20 + h;
+    final grid = Paint()..color = const Color(0xffe0ebf4);
+    void label(String text, double x, double y) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: const TextStyle(fontSize: 11, color: Color(0xff526879)),
+        ),
+        textDirection: ui.TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(x - tp.width / 2, y));
+    }
+
+    for (var j = 0; j <= 4; j++) {
+      final y = 20 + h * j / 4;
+      canvas.drawLine(Offset(32, y), Offset(size.width - 32, y), grid);
+      label('${(hi - (hi - lo) * j / 4).round()}°', 14, y - 7);
+    }
+    final points = <Offset>[];
+    for (var i = 0; i < values.length; i++) {
+      points.add(
+        Offset(
+          32 + w * i / (values.length > 1 ? values.length - 1 : 1),
+          20 + h * (hi - values[i].temp) / (hi - lo),
+        ),
+      );
+    }
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (final p in points.skip(1)) {
+      path.lineTo(p.dx, p.dy);
+    }
+    final area = Path.from(path)
+      ..lineTo(points.last.dx, bottom)
+      ..lineTo(points.first.dx, bottom)
+      ..close();
+    canvas.drawPath(area, Paint()..color = const Color(0xffe0f0fc));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xff559bc9)
+        ..strokeWidth = 3
+        ..style = PaintingStyle.stroke,
+    );
+    final step = (values.length / (size.width / 95).clamp(2, 8)).ceil();
+    for (var i = 0; i < points.length; i++) {
+      if (i % step != 0 && i != points.length - 1) continue;
+      if (i != points.length - 1 && points.last.dx - points[i].dx < 55)
+        continue;
+      final p = points[i];
+      canvas.drawCircle(p, 4, Paint()..color = const Color(0xff559bc9));
+      label('${values[i].temp.round()}°', p.dx, p.dy - 18);
+      label(DateFormat('MM/dd').format(values[i].date), p.dx, bottom + 7);
+      label(DateFormat('HH:mm').format(values[i].date), p.dx, bottom + 21);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant HourlyPainter oldDelegate) => true;
 }
